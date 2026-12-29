@@ -6,7 +6,7 @@ const Q = V ? `?v=${encodeURIComponent(V)}` : '';
 const { WORDS, GROUPS, SENTENCE_ITEMS, PASSAGES, RULES, RULE_ITEMS } = await import(`./content.js${Q}`);
 const E = await import(`./engine.js${Q}`);
 
-const BUILD = '2026-11-21c'; // keep equal to version.json
+const BUILD = '2026-12-29a'; // keep equal to version.json
 let updateReady = false; // a newer build was published; reload at the next safe screen
 const KEY = 'miaEnglish.v1';
 const WORD = Object.fromEntries(WORDS.map((w) => [w.id, w]));
@@ -308,7 +308,7 @@ function typeView(w) {
       speak(w.en);
       if (r.verdict === 'exact' || r.verdict === 'typo') {
         after.replaceChildren(
-          h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'מעולה! ⭐', 'יש! 🙌'])),
+          h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'כתבת את זה בעצמך! ✍️'])),
           r.verdict === 'typo' ? h('div', { class: 'stat', style: 'text-align:center' }, 'ככה כותבים: ', h('strong', {}, r.form)) : null);
         await wait(r.verdict === 'typo' ? 2200 : 1200);
         return resolve(true);
@@ -440,7 +440,7 @@ function mcView(item, block, { feedback, header } = {}) {
       }
       [...box.children].forEach((b) => { if (b.dataset.v === correct) b.classList.add('good'); });
       if (ok) {
-        after.replaceChildren(h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'מעולה! ⭐', 'יש! 🙌'])));
+        after.replaceChildren(h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'בחרת נכון! ⭐'])));
         if (isWord) speak(item.word.en);
         await wait(1100);
         return resolve(true);
@@ -497,7 +497,7 @@ function orderView(item, block) {
       const ok = built.every((ti, k) => item.opts[ti] === item.opts[k]);
       line.classList.add(ok ? 'good' : 'bad');
       if (ok) {
-        after.replaceChildren(h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'מעולה! ⭐'])));
+        after.replaceChildren(h('div', { class: 'fb good' }, pick(['נכון! 🎉', 'סידרת את כל המשפט! ⭐'])));
         speak(item.prompt);
         await wait(1200);
         return resolve(true);
@@ -530,18 +530,18 @@ function endCard() {
   const why =
     rec.scored < E.MIN_ITEMS_FOR_STARS ? 'כוכבים מקבלים מ-8 תשובות ומעלה.' :
     rec.stars === 0 ? 'הפעם בלי כוכבים — לאט ובזהירות שווה יותר כוכבים!' :
-    rec.stars >= 3 ? 'וואו! דיוק ורצף — בדיוק ככה!' : 'כל הכבוד על הדיוק!';
+    rec.stars >= 3 ? 'דייקת תשובה אחרי תשובה — בדיוק ככה!' : 'עבדת עד הסוף ואספת כוכבים — כל הכבוד!';
   const learned = rec.learnedToday.map((id) => WORD[id]?.en).filter(Boolean);
   const timeUp = E.elapsedMin(live) >= sessionTotal() - 0.01;
   const next =
     dayIndex <= 1 ? 'מחר שני אימונים: בראשון תכתבי בעצמך את הפירושים ✍️, ובשני — מבחן ניסיון 📝' :
     dayIndex === 2 && rec.mockDone ? 'מחר בבוקר עוד חזרה קצרה — ובהצלחה במבחן! 🍀' :
     dayIndex === 2 ? 'באימון הבא: חזרה קצרה ואז מבחן ניסיון 📝' :
-    'בהצלחה במבחן! את מוכנה 🍀';
+    'בהצלחה במבחן! התאמנת לקראתו 🍀';
 
   mount(
     h('div', { class: 'card', style: 'text-align:center' },
-      h('h1', {}, timeUp ? 'הזמן נגמר — כל הכבוד! 🎉' : 'סיימת הכול להיום! 🎉'),
+      h('h1', {}, timeUp ? 'התאמנת עד סוף הזמן — כל הכבוד! 🎉' : 'סיימת הכול להיום! 🎉'),
       h('div', { class: 'stars' }, rec.stars ? '⭐'.repeat(rec.stars) : '☆'),
       h('div', { class: 'stat' }, why),
       rec.scored ? h('div', { class: 'stat' }, `דיוק: ${acc}% · רצף הכי ארוך: 🔥 ${rec.maxCombo}`) : null,
@@ -642,7 +642,7 @@ function mockResult(res, onDone, doneLabel) {
     if (q.kind === 'meaning' || q.kind === 'read') return h('div', { class: 'explain' }, q.word.emoji, ' ', en(q.word.en, 'prompt-en'), ` = ${cleanHe(q.word.he)}`, h('div', { class: 'small' }, '💡 ', q.word.tip));
     return h('div', { class: 'explain' }, en(q.item.prompt ?? q.item.word ?? ''), h('div', {}, 'התשובה: ', en(q.item.opts[0])), h('div', { class: 'small' }, '💡 ', q.item.exp));
   });
-  const msg = res.score === 100 ? 'מושלם! את מוכנה למבחן! 🏆' : res.score >= 90 ? 'כמעט מושלם! עוד חזרה קטנה על הטעויות 💪' : 'יופי של עבודה! בואי נחזור על הטעויות — הן יופיעו באימון הבא.';
+  const msg = res.score === 100 ? 'ענית על הכול עד הסוף, והכול נכון! 🏆' : res.score >= 90 ? 'ענית על הכול עד הסוף. עוד חזרה קטנה על הטעויות 💪' : 'ענית על הכול עד הסוף. הנה הטעויות — בואי נעבור עליהן.';
   mount(
     h('div', { class: 'card', style: 'text-align:center' },
       h('h1', {}, 'הציון שלך'),
